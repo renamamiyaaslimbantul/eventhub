@@ -127,10 +127,12 @@ class EhNavbar extends HTMLElement {
     const hash = window.location.hash || '#/';
     const isCatalog = hash === '#/' || hash === '#' || hash.startsWith('#/events/');
     const isMyEvents = hash.startsWith('#/my-events');
+    const isFavorites = hash.startsWith('#/favorites');
     const isAdminRoute = hash.startsWith('#/admin');
 
     let html = `
       <a href="#/" class="nav-link ${isCatalog ? 'active' : ''}">Jelajah</a>
+      <a href="#/favorites" class="nav-link ${isFavorites ? 'active' : ''}">Favorit</a>
     `;
 
     if (isParticipant) {
