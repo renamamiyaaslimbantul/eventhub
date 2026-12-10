@@ -28,7 +28,7 @@ EventHub membantu mahasiswa dan panitia kampus mengelola pendaftaran event akade
 
 - **Backend**: PHP 8.2+ (native MVC, Composer + PSR-4), PDO + prepared statements,
   MySQL/MariaDB, JWT (`firebase/php-jwt` v7)
-- **Frontend**: Vite (build tool modern, siap untuk pengembangan UI Milestone 3)
+- **Frontend**: Vite, Vanilla ES Modules + Web Components (Custom Elements), Fetch API `async/await`
 - **Database**: MySQL 8.x / MariaDB 10.6+ (kompatibel PostgreSQL)
 
 ## Struktur Proyek
@@ -53,7 +53,13 @@ eventhub/
 │   └── README.md             # Dokumentasi lengkap backend
 ├── docs/
 │   └── DESIGN_AND_ERD.md     # Dokumen rancangan sistem & ERD (Milestone 1)
-├── frontend/                 # Inisialisasi Vite (siap untuk Milestone 3)
+├── frontend/                 # SPA Frontend UI & Async API (Milestone 3 — SELESAI)
+│   ├── src/
+│   │   ├── components/       # Custom Web Components (Navbar, Card, Modals, Toast, Loader)
+│   │   ├── pages/            # Catalog, Event Detail, My Events, Admin Dashboard
+│   │   ├── services/         # Fetch async/await client, AuthStore, CRUD services
+│   │   └── utils/            # Sanitasi HTML, format tanggal ID, kalkulasi kuota
+│   └── README.md             # Dokumentasi frontend
 └── README.md
 ```
 
@@ -81,9 +87,17 @@ eventhub/
 - **Postman collection** 36 request (positif 2xx & negatif 4xx/5xx) siap impor.
 - **Database**: skema 3 tabel berelasi + FK + index, seeder idempotent.
 
-### Milestone 3 — Frontend & Integrasi (rencana)
-- UI frontend yang mengonsumsi API backend.
-- Upload poster event, pagination, refresh token.
+### Milestone 3 — Frontend UI & Asynchronous ✅
+- **Komponen UI Kustom** berbasis native **Web Components** (`<eh-navbar>`, `<eh-event-card>`,
+  `<eh-auth-modal>`, `<eh-event-form-modal>`, `<eh-participants-modal>`, `<eh-confirm-modal>`,
+  `<eh-loader>`, `<eh-toast>`).
+- **SPA tanpa reload halaman** terintegrasi penuh dengan Backend via `fetch` (`async/await`) + JWT:
+  - Katalog event dengan live search & filter kategori (`Webinar`, `Workshop`, `Seminar`).
+  - Halaman detail event 2 kolom dengan indikator kuota real-time & pendaftaran instan.
+  - Halaman *Event Saya* untuk participant (filter status & batalkan pendaftaran).
+  - *Creator Dashboard* untuk admin (statistik, Create/Update/Delete event, daftar peserta & ubah status kehadiran).
+- **Penanganan Loading & Error elegan**: skeleton shimmer, button spinner, retry saat koneksi terputus,
+  serta pesan validasi per field (`422`).
 
 ## Quick Start (Frontend — Vite)
 
