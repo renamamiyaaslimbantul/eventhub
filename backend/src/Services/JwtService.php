@@ -76,11 +76,24 @@ final class JwtService
 
     /**
      * Extract Bearer token dari header Authorization.
+     * Mendukung PHP built-in server, Apache (REDIRECT_HTTP_AUTHORIZATION), dan getallheaders().
      */
     public static function extractFromHeader(): ?string
     {
-        $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-        if (preg_match('/^Bearer\s+(.+)$/i', $auth, $matches)) {
+        $auth = $_SERVER['HTTP_AUTHORIZATION']
+            ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+            ?? '';
+
+        if ($auth === '' && function_exists('getallheaders')) {
+            foreach (getallheaders() as $header => $value) {
+                if (strcasecmp((string)$header, 'Authorization') === 0) {
+                    $auth = (string)$value;
+                    break;
+                }
+            }
+        }
+
+        if (preg_match('/^Bearer\s+(.+)$/i', trim($auth), $matches)) {
             return $matches[1];
         }
         return null;

@@ -40,6 +40,41 @@ final class RegistrationModel
     }
 
     /**
+     * Ambil registrasi berdasarkan pasangan event_id dan user_id (termasuk yang canceled).
+     */
+    public function findByEventAndUser(int $eventId, int $userId): ?array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT * FROM registrations WHERE event_id = :event_id AND user_id = :user_id LIMIT 1'
+        );
+        $stmt->bindValue(':event_id', $eventId, PDO::PARAM_INT);
+        $stmt->bindValue(':user_id',  $userId,  PDO::PARAM_INT);
+        $stmt->execute();
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    /**
+     * Aktifkan kembali registrasi yang sebelumnya berstatus canceled.
+     * @return array{id:int, status:string}|false
+     */
+    public function reactivate(int $id): array|false
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE registrations SET status = 'registered', registered_at = CURRENT_TIMESTAMP WHERE id = :id"
+        );
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        if (!$stmt->execute()) {
+            return false;
+        }
+
+        return [
+            'id'     => $id,
+            'status' => 'registered',
+        ];
+    }
+
+    /**
      * Cek apakah user sudah terdaftar (belum canceled) di event.
      */
     public function isRegistered(int $eventId, int $userId): bool
@@ -104,6 +139,20 @@ final class RegistrationModel
     }
 
     /**
-     * Ambil semua registrasi seorang user.
+     * Ambil semua registrasi seorang user beserta ringkasan detail event-nya.
      */
+    public function getByUser(int $userId): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT r.id AS registration_id, r.event_id, r.status, r.registered_at,
+                    e.title, e.category, e.event_date, e.location, e.max_seats, e.poster_url
+             FROM registrations r
+             JOIN events e ON e.id = r.event_id
+             WHERE r.user_id = :user_id
+             ORDER BY e.event_date ASC, r.registered_at DESC"
+        );
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }

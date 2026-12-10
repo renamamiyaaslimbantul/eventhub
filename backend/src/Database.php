@@ -32,12 +32,13 @@ final class Database
             try {
                 self::$instance = new PDO($dsn, $config['username'], $config['password'], $config['options']);
             } catch (PDOException $e) {
+                $debug = ($_ENV['APP_DEBUG'] ?? 'true') === 'true';
                 http_response_code(500);
                 echo json_encode([
                     'success' => false,
                     'message' => 'Database connection failed',
                     'data'    => null,
-                    'errors'  => ['db' => $e->getMessage()],
+                    'errors'  => $debug ? ['db' => $e->getMessage()] : null,
                 ], JSON_UNESCAPED_UNICODE);
                 exit;
             }

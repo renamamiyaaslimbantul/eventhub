@@ -46,7 +46,8 @@ final class RegistrationController
             ResponseHelper::badRequest('Cannot register for past events');
         }
 
-        if ($this->regModel->isRegistered($eventId, $userId)) {
+        $existing = $this->regModel->findByEventAndUser($eventId, $userId);
+        if ($existing !== null && $existing['status'] !== 'canceled') {
             ResponseHelper::badRequest('You are already registered for this event');
         }
 
@@ -57,7 +58,11 @@ final class RegistrationController
         }
 
         try {
-            $result = $this->regModel->create($eventId, $userId);
+            if ($existing !== null && $existing['status'] === 'canceled') {
+                $result = $this->regModel->reactivate((int)$existing['id']);
+            } else {
+                $result = $this->regModel->create($eventId, $userId);
+            }
         } catch (\PDOException $e) {
             // Race condition: unique(user_id, event_id) — user daftar bersamaan
             if ((int)$e->getCode() === 23000 || str_contains($e->getMessage(), 'unique_user_event')) {
@@ -76,6 +81,19 @@ final class RegistrationController
             'status'          => $result['status'],
             'spots_remaining' => $maxSeats - $registered - 1,
         ], 'Registered successfully');
+    }
+
+    /**
+     * GET /api/registrations/me — privat, semua registrasi milik user yang sedang login
+     */
+    public function myRegistrations(): void
+    {
+        $payload = $_REQUEST['__jwt_payload'];
+        $userId  = (int)$payload['data']['id'];
+
+        $registrations = $this->regModel->getByUser($userId);
+
+        ResponseHelper::success($registrations, 'User registrations retrieved');
     }
 
     /**

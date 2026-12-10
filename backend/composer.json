@@ -22,7 +22,10 @@
         }
     },
     "scripts": {
-        "serve": "php -S 0.0.0.0:8080 -t public public/router.php",
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "php -S 0.0.0.0:8080 -t public public/router.php"
+        ],
         "db:seed": "php database/seeders/seed.php",
         "test": "phpunit",
         "post-autoload-dump": [

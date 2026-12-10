@@ -645,6 +645,21 @@
       "item": [
         {
           "name": "Register Event - Participant Sukses (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (pm.response.code === 201 && body.success && body.data?.registration_id) {",
+                  "  pm.collectionVariables.set('registration_id', String(body.data.registration_id));",
+                  "  console.log('registration_id tersimpan:', body.data.registration_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -889,6 +904,132 @@
               "code": 403,
               "status": "Forbidden",
               "body": "{\n  \"success\": false,\n  \"message\": \"You can only cancel your own registration\",\n  \"data\": null,\n  \"errors\": null\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "My Registrations - Participant Sukses (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{participant_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/registrations/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registrations", "me"]
+            },
+            "description": "GET /api/registrations/me — ambil semua event yang didaftari user yang sedang login, 200."
+          },
+          "response": [
+            {
+              "name": "Success 200",
+              "code": 200,
+              "status": "OK",
+              "body": "{\n  \"success\": true,\n  \"message\": \"User registrations retrieved\",\n  \"data\": [\n    {\n      \"registration_id\": 1,\n      \"event_id\": 1,\n      \"status\": \"registered\",\n      \"registered_at\": \"2026-01-01 10:00:00\",\n      \"title\": \"Workshop Dasar-Dasar Machine Learning dengan Python\",\n      \"category\": \"Workshop\",\n      \"event_date\": \"2026-06-01\",\n      \"location\": \"Ruang Lab Komputer FTIR Lt. 3, Universitas XYZ\",\n      \"max_seats\": 40,\n      \"poster_url\": null\n    }\n  ],\n  \"errors\": null\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "My Registrations - Tanpa Token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/registrations/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registrations", "me"]
+            },
+            "description": "GET /api/registrations/me — tanpa header Authorization, 401 Unauthorized."
+          },
+          "response": [
+            {
+              "name": "Error 401",
+              "code": 401,
+              "status": "Unauthorized",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Authorization token not provided\",\n  \"data\": null,\n  \"errors\": null\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Error & Security Scenarios (4xx & 5xx)",
+      "item": [
+        {
+          "name": "JWT Invalid / Tampered Token (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.tampered.signature" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "GET /api/auth/me — token rusak atau signature dimodifikasi, ditolak dengan 401."
+          },
+          "response": [
+            {
+              "name": "Error 401 Invalid Token",
+              "code": 401,
+              "status": "Unauthorized",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Invalid token\",\n  \"data\": null,\n  \"errors\": null\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Route Tidak Ditemukan (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/endpoint-tidak-ada",
+              "host": ["{{base_url}}"],
+              "path": ["api", "endpoint-tidak-ada"]
+            },
+            "description": "GET endpoint yang tidak terdaftar pada router — mengembalikan 404 JSON konsisten."
+          },
+          "response": [
+            {
+              "name": "Error 404 Route Not Found",
+              "code": 404,
+              "status": "Not Found",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Route not found\",\n  \"data\": null,\n  \"errors\": null\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "Server Error - DB Down / Unhandled Exception (500)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/events",
+              "host": ["{{base_url}}"],
+              "path": ["api", "events"]
+            },
+            "description": "Skenario 500 Internal Server Error.\n\nCara menguji secara lokal:\n1. Matikan sementara service MySQL/MariaDB atau ubah DB_DATABASE di .env ke nama database yang tidak ada.\n2. Kirim request GET /api/events.\n3. Server akan mengembalikan HTTP 500 dengan format JSON standar.\n\nCatatan keamanan:\n- Saat APP_DEBUG=false (produksi), detail exception disembunyikan (errors: null).\n- Saat APP_DEBUG=true (lokal), info error ditampilkan untuk debugging."
+          },
+          "response": [
+            {
+              "name": "Error 500 Database Connection Failed (Production)",
+              "code": 500,
+              "status": "Internal Server Error",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Database connection failed\",\n  \"data\": null,\n  \"errors\": null\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "Error 500 Internal Server Error (Unhandled Exception)",
+              "code": 500,
+              "status": "Internal Server Error",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Internal Server Error\",\n  \"data\": null,\n  \"errors\": null\n}",
               "_postman_previewlanguage": "json"
             }
           ]

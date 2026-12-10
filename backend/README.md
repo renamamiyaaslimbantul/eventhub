@@ -142,9 +142,9 @@ Harus mencetak `[OK]` untuk config, koneksi DB, 3 tabel, dan JWT.
 Import `postman/EventHub_Milestone2_Postman.json` ke Postman/Insomnia.
 Collection sudah berisi:
 
-- Test positif (200/201) untuk semua endpoint
-- Test negatif (400, 401, 403, 404, 422)
-- Script auto-simpan token ke variable `admin_token` & `participant_token`
+- Test positif (200/201) untuk semua endpoint (termasuk `GET /api/registrations/me`)
+- Test negatif (400, 401, 403, 404, 422) & dokumentasi skenario error server (500)
+- Script auto-simpan token (`admin_token`, `participant_token`) & `registration_id`
 
 Urutan testing yang disarankan:
 
@@ -177,5 +177,5 @@ Error selalu memakai format yang sama dengan `success: false`.
 - **Anti XSS**: `InputSanitizer` (trim, strip_tags, htmlspecialchars) di setiap input sebelum disimpan/dikembalikan.
 - **Password**: bcrypt (`password_hash`/`password_verify`), tidak pernah disimpan plaintext.
 - **JWT**: HS256, secret dari env, expiry bisa dikonfigurasi.
-- **Authorization**: `JwtMiddleware` (verifikasi token) + `RoleMiddleware` (admin/participant).
+- **Authorization**: `JwtMiddleware` (verifikasi token dengan dukungan PHP built-in & Apache) + `RoleMiddleware` (admin/participant). Registrasi publik otomatis ditetapkan sebagai `participant` untuk mencegah privilege escalation.
 - **Kuota & duplikasi**: cek di aplikasi + `UNIQUE (user_id, event_id)` di database sebagai backup.

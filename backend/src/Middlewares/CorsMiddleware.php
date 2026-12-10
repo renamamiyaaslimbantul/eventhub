@@ -13,10 +13,17 @@ final class CorsMiddleware
         $config = require __DIR__ . '/../config/cors.php';
 
         $origin  = $_SERVER['HTTP_ORIGIN'] ?? '';
-        $allowed = in_array($origin, $config['allowed_origins'], true)
-                || in_array('*', $config['allowed_origins'], true);
+        $allowed = $origin !== '' && (
+            in_array($origin, $config['allowed_origins'], true)
+            || in_array('*', $config['allowed_origins'], true)
+        );
 
-        header('Access-Control-Allow-Origin: ' . ($allowed ? $origin : $config['allowed_origins'][0]));
+        if ($allowed) {
+            header('Access-Control-Allow-Origin: ' . $origin);
+            header('Vary: Origin');
+        } elseif (!empty($config['allowed_origins'][0])) {
+            header('Access-Control-Allow-Origin: ' . $config['allowed_origins'][0]);
+        }
         header('Access-Control-Allow-Methods: ' . implode(', ', $config['allowed_methods']));
         header('Access-Control-Allow-Headers: ' . implode(', ', $config['allowed_headers']));
         header('Access-Control-Max-Age: ' . $config['max_age']);

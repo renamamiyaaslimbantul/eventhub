@@ -25,7 +25,7 @@ final class EventModel
     public function getAll(?string $category = null, ?string $search = null): array
     {
         $sql = 'SELECT e.*, u.name AS organizer_name,
-                (SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status = \'registered\') AS registered_count
+                (SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status IN (\'registered\', \'attended\')) AS registered_count
                 FROM events e
                 JOIN users u ON u.id = e.organizer_id';
 
@@ -57,7 +57,7 @@ final class EventModel
     {
         $stmt = $this->db->prepare(
             'SELECT e.*, u.name AS organizer_name,
-             (SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status = \'registered\') AS registered_count
+             (SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status IN (\'registered\', \'attended\')) AS registered_count
              FROM events e JOIN users u ON u.id = e.organizer_id WHERE e.id = :id'
         );
         $stmt->execute(['id' => $id]);
@@ -132,7 +132,7 @@ final class EventModel
     public function getCurrentRegistrations(int $eventId): int
     {
         $stmt = $this->db->prepare(
-            "SELECT COUNT(*) FROM registrations WHERE event_id = :event_id AND status = 'registered'"
+            "SELECT COUNT(*) FROM registrations WHERE event_id = :event_id AND status IN ('registered', 'attended')"
         );
         $stmt->bindValue(':event_id', $eventId, PDO::PARAM_INT);
         $stmt->execute();

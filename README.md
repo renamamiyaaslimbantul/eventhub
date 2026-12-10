@@ -28,7 +28,7 @@ EventHub membantu mahasiswa dan panitia kampus mengelola pendaftaran event akade
 
 - **Backend**: PHP 8.2+ (native MVC, Composer + PSR-4), PDO + prepared statements,
   MySQL/MariaDB, JWT (`firebase/php-jwt` v7)
-- **Frontend**: *(rencana Milestone 3)*
+- **Frontend**: Vite (build tool modern, siap untuk pengembangan UI Milestone 3)
 - **Database**: MySQL 8.x / MariaDB 10.6+ (kompatibel PostgreSQL)
 
 ## Struktur Proyek
@@ -48,42 +48,53 @@ eventhub/
 │   ├── database/
 │   │   ├── migrations/       # Skema 3 tabel + FK + index
 │   │   └── seeders/          # Data awal (password bcrypt)
-│   ├── postman/              # Collection 21 request (positif + negatif)
+│   ├── postman/              # Collection 36 request (positif + negatif 4xx/5xx)
 │   ├── tests/                # smoke_test.php, jwt_check.php
 │   └── README.md             # Dokumentasi lengkap backend
-├── frontend/                 # (rencana Milestone 3)
-├── CHECKPOINT_MILESTONE_2.md # Laporan checkpoint Milestone 2
+├── docs/
+│   └── DESIGN_AND_ERD.md     # Dokumen rancangan sistem & ERD (Milestone 1)
+├── frontend/                 # Inisialisasi Vite (siap untuk Milestone 3)
 └── README.md
 ```
 
 ## Pencapaian per Milestone
 
-### Milestone 1 — Perencanaan & Struktur Proyek
-- Identitas kelompok, pembagian peran, dan struktur folder proyek.
-- Spesifikasi teknis stack (backend PHP, database relasional, API RESTful).
-- Analisis kebutuhan sistem: 3 entitas (`users`, `events`, `registrations`),
-  dua peran (admin, participant), dan aturan bisnis kuota + anti-duplikasi.
+### Milestone 1 — Perencanaan & Setup Lingkungan ✅
+- Identitas kelompok, pembagian peran, dan struktur folder Git standar industri.
+- Dokumen rancangan sistem & ERD 3 tabel berelasi (`users`, `events`, `registrations`)
+  di [docs/DESIGN_AND_ERD.md](docs/DESIGN_AND_ERD.md).
+- Inisialisasi build tool modern **Vite** di folder `frontend/`.
 
 ### Milestone 2 — Backend API & Keamanan Sisi Server ✅
-- **12 endpoint RESTful** penuh (auth, events CRUD, registrations) — semuanya
-  teruji di runtime, status code 200/201/400/401/403/404/422 berfungsi.
-- **Autentikasi JWT** (`firebase/php-jwt`): register, login, `GET /me`,
-  middleware verifikasi token + pemisahan hak akses admin/participant.
+- **13 endpoint RESTful** penuh (auth, events CRUD, registrations + `GET /api/registrations/me`) —
+  status code 200/201/400/401/403/404/422/500 konsisten.
+- **Autentikasi JWT** (`firebase/php-jwt`): register (role publik terkunci ke `participant`),
+  login, `GET /me`, middleware verifikasi token + pemisahan hak akses admin/participant.
 - **Keamanan**:
   - 100% PDO prepared statements + parameter binding (anti SQL injection).
-  - Sanitasi input `trim`/`strip_tags`/`htmlspecialchars` (anti XSS) — terverifikasi
-    input `<script>` tidak masuk database.
+  - Sanitasi input `trim`/`strip_tags`/`htmlspecialchars` (anti XSS).
   - Password bcrypt; hash password tidak pernah dikembalikan ke client.
   - Kuota & anti-duplikasi dijaga 3 lapis: cek aplikasi + `UNIQUE(user_id, event_id)`
-    + catch `PDOException` untuk race condition.
-  - CORS terkonfigurasi, header keamanan via `.htaccess`.
+    + catch `PDOException` untuk race condition, termasuk re-registrasi pasca-cancel.
+  - CORS terkonfigurasi, header keamanan & forwarding `Authorization` via `.htaccess`.
 - **Standar response JSON** konsisten: `{success, message, data, errors}`.
-- **Postman collection** 21 request (positif 2xx & negatif 4xx) siap impor.
+- **Postman collection** 36 request (positif 2xx & negatif 4xx/5xx) siap impor.
 - **Database**: skema 3 tabel berelasi + FK + index, seeder idempotent.
 
 ### Milestone 3 — Frontend & Integrasi (rencana)
 - UI frontend yang mengonsumsi API backend.
 - Upload poster event, pagination, refresh token.
+
+## Quick Start (Frontend — Vite)
+
+Prasyarat: Node.js 20+ & npm.
+
+```bash
+cd frontend
+npm install
+cp .env.example .env        # atur VITE_API_BASE_URL
+npm run dev                 # http://localhost:5173
+```
 
 ## Quick Start (Backend)
 
@@ -111,5 +122,4 @@ Import `backend/postman/EventHub_Milestone2_Postman.json` ke Postman/Insomnia un
 menjalankan seluruh skenario pengujian (login → ambil token → CRUD event → daftar
 event → list peserta → update status → batalkan pendaftaran, plus semua kasus error).
 
-Panduan lengkap: [backend/README.md](backend/README.md) dan
-[CHECKPOINT_MILESTONE_2.md](CHECKPOINT_MILESTONE_2.md).
+Panduan lengkap: [docs/DESIGN_AND_ERD.md](docs/DESIGN_AND_ERD.md) dan [backend/README.md](backend/README.md).

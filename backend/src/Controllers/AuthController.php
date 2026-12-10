@@ -28,18 +28,19 @@ final class AuthController
     {
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
 
+        // Keamanan: registrasi publik selalu menjadi 'participant' untuk mencegah privilege escalation.
+        // Akun admin hanya dibuat melalui database seeder atau administrator sistem.
         $data = [
-            'name'     => InputSanitizer::sanitizeString($body['name']     ?? null),
-            'email'    => InputSanitizer::sanitizeEmail($body['email']     ?? null),
+            'name'     => InputSanitizer::sanitizeString($body['name']  ?? null),
+            'email'    => InputSanitizer::sanitizeEmail($body['email']  ?? null),
             'password' => $body['password'] ?? null,
-            'role'     => InputSanitizer::sanitizeString($body['role']     ?? 'participant'),
+            'role'     => 'participant',
         ];
 
         $errors = Validator::validate($data, [
             'name'     => 'required|min:3|max:100',
             'email'    => 'required|email|max:255',
             'password' => 'required|min:6|max:72',
-            'role'     => 'enum:admin,participant',
         ]);
 
         if ($errors !== null) {

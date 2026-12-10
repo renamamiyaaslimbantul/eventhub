@@ -26,10 +26,10 @@ final class EventController
      */
     public function index(): void
     {
-        $category = $_GET['category'] ?? null;
-        $search   = $_GET['search']   ?? null;
+        $category = isset($_GET['category']) ? trim((string)$_GET['category']) : null;
+        $search   = isset($_GET['search'])   ? trim((string)$_GET['search'])   : null;
 
-        if ($category !== null && !in_array($category, ['Webinar', 'Workshop', 'Seminar'], true)) {
+        if ($category !== null && $category !== '' && !in_array($category, ['Webinar', 'Workshop', 'Seminar'], true)) {
             ResponseHelper::badRequest('Invalid category. Must be: Webinar, Workshop, Seminar');
         }
 
@@ -127,15 +127,20 @@ final class EventController
         if (array_key_exists('category', $body))    $data['category']    = InputSanitizer::sanitizeString($body['category']);
         if (array_key_exists('event_date', $body))  $data['event_date']  = $body['event_date'];
         if (array_key_exists('location', $body))    $data['location']    = InputSanitizer::sanitizeString($body['location']);
-        if (array_key_exists('max_seats', $body))   $data['max_seats']   = (int)$body['max_seats'];
+        if (array_key_exists('max_seats', $body))   $data['max_seats']   = $body['max_seats'];
         if (array_key_exists('poster_url', $body))  $data['poster_url']  = InputSanitizer::sanitizeUrl($body['poster_url']);
 
+        if ($data === []) {
+            ResponseHelper::badRequest('No fields to update');
+        }
+
         $rules = [];
-        if (isset($data['title']))      $rules['title']      = 'min:5|max:255';
-        if (isset($data['category']))   $rules['category']   = 'enum:Webinar,Workshop,Seminar';
-        if (isset($data['event_date'])) $rules['event_date'] = 'date:Y-m-d';
-        if (isset($data['max_seats']))  $rules['max_seats']  = 'integer';
-        if (isset($data['location']))   $rules['location']   = 'min:3|max:255';
+        if (array_key_exists('title', $data))       $rules['title']       = 'required|min:5|max:255';
+        if (array_key_exists('description', $data)) $rules['description'] = 'required|min:10';
+        if (array_key_exists('category', $data))    $rules['category']    = 'required|enum:Webinar,Workshop,Seminar';
+        if (array_key_exists('event_date', $data))  $rules['event_date']  = 'required|date:Y-m-d';
+        if (array_key_exists('max_seats', $data))   $rules['max_seats']   = 'required|integer';
+        if (array_key_exists('location', $data))    $rules['location']    = 'required|min:3|max:255';
 
         if ($rules !== []) {
             $errors = Validator::validate($data, $rules);
@@ -144,8 +149,16 @@ final class EventController
             }
         }
 
-        if ($data === []) {
-            ResponseHelper::badRequest('No fields to update');
+        if (array_key_exists('max_seats', $data)) {
+            $maxSeats = (int)$data['max_seats'];
+            if ($maxSeats < 1) {
+                ResponseHelper::badRequest('max_seats must be at least 1');
+            }
+            $currentRegistered = $this->eventModel->getCurrentRegistrations($id);
+            if ($maxSeats < $currentRegistered) {
+                ResponseHelper::badRequest("max_seats cannot be less than current active registrations ({$currentRegistered})");
+            }
+            $data['max_seats'] = $maxSeats;
         }
 
         $ok = $this->eventModel->update($id, $data);

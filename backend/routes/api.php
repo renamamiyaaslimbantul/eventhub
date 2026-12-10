@@ -59,6 +59,12 @@ $router->delete('/api/events/{id}', function (string $id) use ($events) {
 // ----------------------------------------------------------
 // REGISTRATIONS
 // ----------------------------------------------------------
+// Daftar event milik user yang login — privat
+$router->get('/api/registrations/me', function () use ($regist) {
+    JwtMiddleware::verify();
+    $regist->myRegistrations();
+});
+
 // Daftar event — privat, participant
 $router->post('/api/events/{id}/register', function (string $id) use ($regist) {
     JwtMiddleware::verify();
