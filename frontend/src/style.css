@@ -612,6 +612,42 @@ button {
   pointer-events: none;
 }
 
+.favorite-button {
+  position: absolute;
+  z-index: 1;
+  top: 0.65rem;
+  right: 0.7rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.72);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.favorite-button svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.favorite-button:hover {
+  transform: scale(1.08);
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.favorite-button.active {
+  color: #fb7185;
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.favorite-button.active svg {
+  fill: currentColor;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;

@@ -21,6 +21,7 @@ import { createEmptyState } from './components/eh-loader.js';
 import { mountCatalogPage } from './pages/catalogPage.js';
 import { mountEventDetailPage } from './pages/eventDetailPage.js';
 import { mountMyEventsPage } from './pages/myEventsPage.js';
+import { mountFavoritesPage } from './pages/favoritesPage.js';
 import { mountAdminPage } from './pages/adminPage.js';
 
 const appContainer = document.querySelector('#app');
@@ -51,6 +52,11 @@ function resolveRoute() {
 
   if (path === '/my-events') {
     activeCleanup = mountMyEventsPage(appContainer);
+    return;
+  }
+
+  if (path === '/favorites') {
+    activeCleanup = mountFavoritesPage(appContainer);
     return;
   }
 

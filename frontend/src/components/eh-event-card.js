@@ -10,8 +10,36 @@ import {
   getQuotaMeta,
   isPastDate,
 } from '../utils/format.js';
+import { isFavorite, toggleFavorite } from '../services/favoritesStore.js';
+import { showToast } from './eh-toast.js';
 
 class EhEventCard extends HTMLElement {
+  connectedCallback() {
+    window.addEventListener('eh:favorites-change', this.updateFavoriteButton);
+    window.addEventListener('storage', this.updateFavoriteButton);
+    this.updateFavoriteButton();
+  }
+
+  disconnectedCallback() {
+    window.removeEventListener('eh:favorites-change', this.updateFavoriteButton);
+    window.removeEventListener('storage', this.updateFavoriteButton);
+  }
+
+  updateFavoriteButton = () => {
+    if (!this._event) return;
+    const button = this.querySelector('[data-favorite]');
+    if (!button) return;
+
+    const active = isFavorite(this._event.id);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute(
+      'aria-label',
+      active ? 'Hapus dari event favorit' : 'Tambahkan ke event favorit'
+    );
+    button.title = active ? 'Hapus dari favorit' : 'Tambahkan ke favorit';
+  };
+
   set data({ event, registrationStatus = null }) {
     this._event = event;
     this._regStatus = registrationStatus;
@@ -58,6 +86,11 @@ class EhEventCard extends HTMLElement {
             <span class="badge ${visual.tagClass}">${escapeHtml(ev.category)}</span>
             ${statusBadge}
           </div>
+          <button type="button" class="favorite-button" data-favorite aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+            </svg>
+          </button>
         </div>
 
         <div class="card-body">
@@ -112,12 +145,28 @@ class EhEventCard extends HTMLElement {
     }
 
     const card = this.querySelector('.event-card');
+    const favoriteButton = this.querySelector('[data-favorite]');
+    favoriteButton?.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        const active = toggleFavorite(ev.id);
+        showToast(
+          active ? 'Event ditambahkan ke favorit.' : 'Event dihapus dari favorit.',
+          'success'
+        );
+      } catch (err) {
+        showToast(err?.message || 'Gagal memperbarui event favorit.', 'error');
+      }
+    });
+
     const goDetail = () => {
       window.location.hash = `#/events/${ev.id}`;
     };
 
     card?.addEventListener('click', goDetail);
     card?.addEventListener('keydown', (e) => {
+      if (e.target.closest('button')) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         goDetail();
