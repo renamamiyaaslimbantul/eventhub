@@ -604,19 +604,27 @@ button {
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
-  right: 0.75rem;
+  right: 5.75rem;
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  justify-content: flex-start;
   align-items: center;
   gap: 0.4rem;
   pointer-events: none;
 }
 
-.favorite-button {
+.card-poster-actions {
   position: absolute;
   z-index: 1;
   top: 0.65rem;
   right: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.favorite-button,
+.share-button {
   width: 2.25rem;
   height: 2.25rem;
   display: grid;
@@ -629,14 +637,20 @@ button {
   transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 
-.favorite-button svg {
+.favorite-button svg,
+.share-button svg {
   width: 1.15rem;
   height: 1.15rem;
 }
 
-.favorite-button:hover {
+.favorite-button:hover,
+.share-button:hover {
   transform: scale(1.08);
   background: rgba(15, 23, 42, 0.92);
+}
+
+.share-button:hover {
+  color: var(--accent-soft, #fdba74);
 }
 
 .favorite-button.active {
@@ -1019,6 +1033,16 @@ button {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+}
+
+.share-detail-btn {
+  margin-top: 0.65rem;
+}
+
+.share-detail-btn svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
 }
 
 .registered-banner {

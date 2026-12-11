@@ -12,6 +12,7 @@ import {
 } from '../utils/format.js';
 import { isFavorite, toggleFavorite } from '../services/favoritesStore.js';
 import { showToast } from './eh-toast.js';
+import { shareEvent } from '../utils/share.js';
 
 class EhEventCard extends HTMLElement {
   connectedCallback() {
@@ -86,11 +87,28 @@ class EhEventCard extends HTMLElement {
             <span class="badge ${visual.tagClass}">${escapeHtml(ev.category)}</span>
             ${statusBadge}
           </div>
-          <button type="button" class="favorite-button" data-favorite aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
-            </svg>
-          </button>
+          <div class="card-poster-actions">
+            <button
+              type="button"
+              class="share-button"
+              data-share
+              aria-label="Bagikan event ${escapeHtml(ev.title)}"
+              title="Bagikan event"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/>
+                <line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
+              </svg>
+            </button>
+            <button type="button" class="favorite-button" data-favorite aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="card-body">
@@ -145,6 +163,13 @@ class EhEventCard extends HTMLElement {
     }
 
     const card = this.querySelector('.event-card');
+    const shareButton = this.querySelector('[data-share]');
+    shareButton?.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      shareEvent(ev);
+    });
+
     const favoriteButton = this.querySelector('[data-favorite]');
     favoriteButton?.addEventListener('click', (event) => {
       event.preventDefault();
