@@ -17,6 +17,7 @@ import {
   getQuotaMeta,
   isPastDate,
 } from '../utils/format.js';
+import { shareEvent } from '../utils/share.js';
 
 export function mountEventDetailPage(container, eventId) {
   let currentEvent = null;
@@ -249,6 +250,17 @@ export function mountEventDetailPage(container, eventId) {
           </div>
 
           ${renderSidebarActions(quota, past)}
+
+          <button type="button" class="btn btn-secondary btn-block share-detail-btn" id="btn-share-event">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/>
+              <line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
+            </svg>
+            Bagikan Event
+          </button>
         </aside>
       </div>
     `;
@@ -260,6 +272,10 @@ export function mountEventDetailPage(container, eventId) {
         img.remove();
       });
     }
+
+    bodyEl.querySelector('#btn-share-event')?.addEventListener('click', () => {
+      shareEvent(ev);
+    });
 
     bodyEl.querySelector('#btn-login-to-reg')?.addEventListener('click', () => {
       openAuthModal('login', () => fetchDetail());
