@@ -13,8 +13,9 @@ export function mountFavoritesPage(container) {
     <div class="container">
       <div class="page-top">
         <div>
+          <div class="page-eyebrow">Koleksi Tersimpan</div>
           <h1 class="page-title">Event Favorit</h1>
-          <p class="page-subtitle">Event yang kamu simpan untuk dilihat kembali.</p>
+          <p class="page-subtitle">Daftar acara pilihan yang kamu simpan untuk ditinjau kembali kapan saja.</p>
         </div>
         <a href="#/" class="btn btn-secondary">Jelajahi Event</a>
       </div>
@@ -47,6 +48,10 @@ export function mountFavoritesPage(container) {
       return;
     }
 
+    const summary = document.createElement('div');
+    summary.className = 'page-sub-bar';
+    summary.innerHTML = `<span>Menampilkan <strong>${favorites.length}</strong> event tersimpan</span>`;
+
     const grid = document.createElement('div');
     grid.className = 'events-grid';
     favorites.forEach((event) => {
@@ -56,6 +61,7 @@ export function mountFavoritesPage(container) {
     });
 
     bodyEl.innerHTML = '';
+    bodyEl.appendChild(summary);
     bodyEl.appendChild(grid);
   }
 

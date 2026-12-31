@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EventHub — Portal Event &amp; Seminar Kampus</title>
+    <title>EventHub — Kurasi Event &amp; Seminar Kampus</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230F172A'/%3E%3Cpath d='M9 12a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v3a2.5 2.5 0 0 0 0 5v4a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3v-4a2.5 2.5 0 0 0 0-5v-3Z' fill='%23F97316'/%3E%3Ccircle cx='18' cy='18' r='2.5' fill='%230F172A'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23172F28'/%3E%3Crect x='5.5' y='5.5' width='25' height='25' rx='5' fill='none' stroke='%23B69A69' stroke-opacity='0.65' stroke-width='1.2'/%3E%3Cpath d='M12 12.5h12M12 18h9.5M12 23.5h12M12 12.5v11' stroke='%23F6F3EC' stroke-width='2' stroke-linecap='square'/%3E%3Ccircle cx='24' cy='18' r='1.75' fill='%23B69A69'/%3E%3C/svg%3E"
     />
   </head>
   <body>
@@ -22,12 +22,26 @@
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-brand">
-          <span class="brand-dot"></span>
-          <strong>EventHub</strong>
-          <span class="footer-sep">•</span>
-          <span>Portal Pendaftaran Event &amp; Seminar Kampus</span>
+          <span class="footer-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <rect width="28" height="28" rx="7" fill="#172F28" />
+              <rect x="4" y="4" width="20" height="20" rx="4" stroke="#B69A69" stroke-opacity="0.55" stroke-width="1" />
+              <path d="M9.5 9.8h9M9.5 14h7M9.5 18.2h9M9.5 9.8v8.4" stroke="#F6F3EC" stroke-width="1.6" stroke-linecap="square" />
+              <circle cx="18.6" cy="14" r="1.35" fill="#B69A69" />
+            </svg>
+          </span>
+          <div class="footer-brand-copy">
+            <strong class="footer-wordmark">EventHub</strong>
+            <span class="footer-sep" aria-hidden="true">/</span>
+            <span>Kurasi Pendaftaran Event &amp; Seminar Kampus</span>
+          </div>
         </div>
-        <div class="footer-meta">Proyek Pemrograman Web Dinamis 2026</div>
+        <nav class="footer-nav" aria-label="Navigasi footer">
+          <a href="#/">Jelajah</a>
+          <a href="#/favorites">Favorit</a>
+          <a href="#/my-events">Event Saya</a>
+        </nav>
+        <div class="footer-meta">Pemrograman Web Dinamis &middot; 2026</div>
       </div>
     </footer>
     <eh-auth-modal></eh-auth-modal>

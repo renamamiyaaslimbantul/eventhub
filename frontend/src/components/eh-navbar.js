@@ -4,6 +4,7 @@
 
 import { authStore } from '../services/authStore.js';
 import { authService } from '../services/authService.js';
+import { getFavoriteIds } from '../services/favoritesStore.js';
 import { escapeHtml, getInitials } from '../utils/format.js';
 import { openAuthModal } from './eh-auth-modal.js';
 import { showToast } from './eh-toast.js';
@@ -30,6 +31,7 @@ class EhNavbar extends HTMLElement {
 
     this.unsubAuth = authStore.subscribe(() => this.renderActions());
     this.onHash = () => this.renderActions();
+    this.onFavorites = () => this.renderActions();
     this.onSyncInput = (e) => {
       const input = this.querySelector('#nav-search-input');
       const clearBtn = this.querySelector('#nav-search-clear');
@@ -42,12 +44,16 @@ class EhNavbar extends HTMLElement {
     };
 
     window.addEventListener('hashchange', this.onHash);
+    window.addEventListener('eh:favorites-change', this.onFavorites);
+    window.addEventListener('storage', this.onFavorites);
     window.addEventListener('eh:sync-search-input', this.onSyncInput);
   }
 
   disconnectedCallback() {
     if (this.unsubAuth) this.unsubAuth();
     window.removeEventListener('hashchange', this.onHash);
+    window.removeEventListener('eh:favorites-change', this.onFavorites);
+    window.removeEventListener('storage', this.onFavorites);
     window.removeEventListener('eh:sync-search-input', this.onSyncInput);
   }
 
@@ -56,13 +62,18 @@ class EhNavbar extends HTMLElement {
       <header class="navbar-wrap">
         <div class="container navbar-inner">
           <a href="#/" class="brand-link" aria-label="Beranda EventHub">
-            <span class="brand-logo">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
-                <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+            <span class="brand-logo" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#172F28"/>
+                <rect x="5.5" y="5.5" width="25" height="25" rx="5" stroke="#B69A69" stroke-opacity="0.65" stroke-width="1.2"/>
+                <path d="M12 12.5h12M12 18h9.5M12 23.5h12M12 12.5v11" stroke="#F6F3EC" stroke-width="2" stroke-linecap="square"/>
+                <circle cx="24" cy="18" r="1.75" fill="#B69A69"/>
               </svg>
             </span>
-            <span>Event<span class="brand-accent">Hub</span></span>
+            <span class="brand-wordmark">
+              <span class="brand-name">EventHub</span>
+              <span class="brand-tagline">Campus Curations</span>
+            </span>
           </a>
 
           <div class="nav-search">
@@ -130,30 +141,36 @@ class EhNavbar extends HTMLElement {
     const isFavorites = hash.startsWith('#/favorites');
     const isAdminRoute = hash.startsWith('#/admin');
 
-    let html = `
+    const favCount = getFavoriteIds().length;
+
+    let linksHtml = `
       <a href="#/" class="nav-link ${isCatalog ? 'active' : ''}">Jelajah</a>
-      <a href="#/favorites" class="nav-link ${isFavorites ? 'active' : ''}">Favorit</a>
+      <a href="#/favorites" class="nav-link ${isFavorites ? 'active' : ''}">
+        <span>Favorit</span>
+        ${favCount > 0 ? `<span class="nav-count" aria-label="${favCount} event favorit">${favCount}</span>` : ''}
+      </a>
     `;
 
     if (isParticipant) {
-      html += `
+      linksHtml += `
         <a href="#/my-events" class="nav-link ${isMyEvents ? 'active' : ''}">Event Saya</a>
       `;
     }
 
     if (isAdmin) {
-      html += `
+      linksHtml += `
         <a href="#/admin" class="nav-link ${isAdminRoute ? 'active' : ''}">Kelola Event</a>
       `;
     }
 
+    let authHtml = '';
     if (!isAuthenticated) {
-      html += `
+      authHtml = `
         <button type="button" class="btn btn-ghost btn-sm" data-login>Masuk</button>
         <button type="button" class="btn btn-primary btn-sm" data-register>Daftar</button>
       `;
     } else {
-      html += `
+      authHtml = `
         <div class="user-pill" title="${escapeHtml(user.email)}">
           <span class="user-avatar">${escapeHtml(getInitials(user.name))}</span>
           <span class="user-meta">
@@ -161,11 +178,22 @@ class EhNavbar extends HTMLElement {
             <span class="user-role">${escapeHtml(user.role)}</span>
           </span>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" data-logout>Keluar</button>
+        <button type="button" class="btn btn-ghost btn-sm btn-logout-icon" data-logout title="Keluar dari akun">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" x2="9" y1="12" y2="12"/>
+          </svg>
+          <span>Keluar</span>
+        </button>
       `;
     }
 
-    actionsEl.innerHTML = html;
+    actionsEl.innerHTML = `
+      <div class="nav-links-group">${linksHtml}</div>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <div class="nav-auth-group">${authHtml}</div>
+    `;
 
     actionsEl.querySelector('[data-login]')?.addEventListener('click', () => openAuthModal('login'));
     actionsEl

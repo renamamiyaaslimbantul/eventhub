@@ -26,40 +26,59 @@ export function mountCatalogPage(container) {
       <div class="container">
         <div class="hero-banner">
           <div class="hero-content">
-            <div class="hero-eyebrow">Portal Event Akademik Kampus</div>
+            <div class="hero-eyebrow">Kurasi Acara Akademik &amp; Profesional</div>
             <h1 class="hero-title">
-              Jelajahi &amp; Daftar <span>Seminar, Workshop, dan Webinar</span> Kampus
+              Temukan &amp; Daftar <em>Seminar, Workshop, dan Webinar</em> Pilihan Kampus
             </h1>
             <p class="hero-desc">
-              Temukan kegiatan pengembangan diri, cek ketersediaan kursi secara real-time,
-              dan amankan kursimu dalam sekali klik tanpa antre.
+              Ruang kurasi kegiatan pengembangan diri bagi mahasiswa dan akademisi.
+              Pantau ketersediaan kursi secara langsung dan amankan tempatmu tanpa antre.
             </p>
             <div class="hero-cta-row" id="hero-cta-row"></div>
           </div>
 
-          <div class="hero-stats" id="hero-stats">
-            <div class="hero-stat-card">
-              <div class="hero-stat-value" data-stat="events">-</div>
-              <div class="hero-stat-label">Event Tersedia</div>
+          <aside class="hero-dossier" aria-label="Ringkasan statistik acara">
+            <div class="hero-dossier-head">
+              <span class="hero-dossier-kicker">Indeks Acara Aktif</span>
+              <span class="hero-dossier-edition">Edisi 2026</span>
             </div>
-            <div class="hero-stat-card">
-              <div class="hero-stat-value accent" data-stat="seats">-</div>
-              <div class="hero-stat-label">Kursi Tersisa</div>
+
+            <div class="hero-stats" id="hero-stats">
+              <div class="hero-stat-card">
+                <div class="hero-stat-value" data-stat="events">-</div>
+                <div class="hero-stat-label">Event Tersedia</div>
+              </div>
+              <div class="hero-stat-card">
+                <div class="hero-stat-value accent" data-stat="seats">-</div>
+                <div class="hero-stat-label">Kursi Tersisa</div>
+              </div>
+              <div class="hero-stat-card">
+                <div class="hero-stat-value" data-stat="registered">-</div>
+                <div class="hero-stat-label">Peserta Aktif</div>
+              </div>
+              <div class="hero-stat-card">
+                <div class="hero-stat-value" data-stat="categories">3</div>
+                <div class="hero-stat-label">Kategori Acara</div>
+              </div>
             </div>
-            <div class="hero-stat-card">
-              <div class="hero-stat-value" data-stat="registered">-</div>
-              <div class="hero-stat-label">Peserta Aktif</div>
+
+            <div class="hero-dossier-foot">
+              <span class="hero-dossier-dot">Pendaftaran instan</span>
+              <span>Kuota real-time</span>
             </div>
-            <div class="hero-stat-card">
-              <div class="hero-stat-value" data-stat="categories">3</div>
-              <div class="hero-stat-label">Kategori Acara</div>
-            </div>
-          </div>
+          </aside>
         </div>
       </div>
     </section>
 
-    <section class="container" id="catalog-anchor">
+    <section class="container catalog-section" id="catalog-anchor">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">Agenda Mendatang</div>
+          <h2 class="section-title">Katalog Event Terkurasi</h2>
+        </div>
+      </div>
+
       <div class="filter-bar">
         <div class="category-pills" id="category-pills"></div>
         <div class="filter-summary" id="filter-summary"></div>

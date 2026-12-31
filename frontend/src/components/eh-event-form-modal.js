@@ -101,7 +101,16 @@ class EhEventFormModal extends HTMLElement {
       <div class="modal-backdrop" data-backdrop>
         <div class="modal-panel modal-lg" role="dialog" aria-modal="true">
           <div class="modal-header">
-            <h2 class="modal-title">${isEdit ? 'Edit Event Kampus' : 'Buat Event Kampus Baru'}</h2>
+            <div>
+              <h2 class="modal-title">${isEdit ? 'Edit Event Kampus' : 'Buat Event Kampus Baru'}</h2>
+              <p class="modal-subtitle">
+                ${
+                  isEdit
+                    ? 'Perbarui detail informasi, jadwal, atau kapasitas kursi acara.'
+                    : 'Lengkapi detail acara agar segera tampil di katalog EventHub.'
+                }
+              </p>
+            </div>
             <button type="button" class="modal-close" data-close aria-label="Tutup">&times;</button>
           </div>
 
@@ -208,6 +217,7 @@ class EhEventFormModal extends HTMLElement {
                     placeholder="https://images.unsplash.com/..."
                     value="${escapeHtml(v.poster_url)}"
                   />
+                  <span class="form-hint">Kosongkan untuk memakai cover editorial otomatis sesuai kategori.</span>
                   ${
                     fe.poster_url
                       ? `<span class="field-error">${escapeHtml(fe.poster_url)}</span>`
