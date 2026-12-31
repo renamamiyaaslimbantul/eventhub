@@ -55,6 +55,25 @@ export function formatDateID(dateStr, { full = false } = {}) {
 }
 
 /**
+ * Ekstrak komponen tanggal (hari, bulan singkat, tahun) untuk blok kalender editorial.
+ */
+export function getDateBadgeParts(dateStr) {
+  if (!dateStr) return { day: '--', month: '---', year: '' };
+  const parts = String(dateStr).split(' ')[0].split('-');
+  if (parts.length !== 3) return { day: '--', month: '---', year: '' };
+  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (Number.isNaN(date.getTime())) return { day: '--', month: '---', year: '' };
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = new Intl.DateTimeFormat('id-ID', { month: 'short' })
+    .format(date)
+    .replace('.', '')
+    .toUpperCase();
+  const year = String(date.getFullYear());
+  return { day, month, year };
+}
+
+/**
  * Format timestamp YYYY-MM-DD HH:mm:ss menjadi tanggal & jam singkat.
  */
 export function formatDateTimeID(dateTimeStr) {
@@ -128,25 +147,28 @@ export function getCategoryVisual(category) {
   switch (category) {
     case 'Workshop':
       return {
-        gradient: 'linear-gradient(135deg, #172554 0%, #1e3a8a 52%, #ea580c 100%)',
+        gradient: 'linear-gradient(145deg, #172F28 0%, #24483B 100%)',
         tagClass: 'cat-workshop',
-        subtitle: 'Hands-on Practical Session',
-        iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>`,
+        subtitle: 'Hands-on Studio Session',
+        patternSvg: `<svg class="fallback-pattern" viewBox="0 0 320 200" fill="none" aria-hidden="true"><path d="M0 50H320M0 100H320M0 150H320M80 0V200M160 0V200M240 0V200" stroke="#B69A69" stroke-opacity="0.14" stroke-width="1"/><circle cx="240" cy="100" r="56" stroke="#B69A69" stroke-opacity="0.22" stroke-width="1"/><circle cx="240" cy="100" r="28" stroke="#F6F3EC" stroke-opacity="0.12" stroke-width="1"/></svg>`,
+        iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>`,
       };
     case 'Seminar':
       return {
-        gradient: 'linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #c2410c 100%)',
+        gradient: 'linear-gradient(145deg, #212A24 0%, #334239 100%)',
         tagClass: 'cat-seminar',
-        subtitle: 'Academic & Career Talk',
-        iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/><line x1="8" x2="16" y1="22" y2="22"/></svg>`,
+        subtitle: 'Academic & Cultural Forum',
+        patternSvg: `<svg class="fallback-pattern" viewBox="0 0 320 200" fill="none" aria-hidden="true"><path d="M180 200C180 128 238 70 310 70M140 200C140 106 216 30 310 30M220 200C220 150 260 110 310 110" stroke="#B69A69" stroke-opacity="0.22" stroke-width="1"/><line x1="24" y1="156" x2="128" y2="156" stroke="#F6F3EC" stroke-opacity="0.16" stroke-width="1"/></svg>`,
+        iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/><line x1="8" x2="16" y1="22" y2="22"/></svg>`,
       };
     case 'Webinar':
     default:
       return {
-        gradient: 'linear-gradient(135deg, #0b132b 0%, #1d3557 55%, #f97316 100%)',
+        gradient: 'linear-gradient(145deg, #1B362E 0%, #2D4E42 100%)',
         tagClass: 'cat-webinar',
-        subtitle: 'Live Interactive Online',
-        iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>`,
+        subtitle: 'Live Interactive Discourse',
+        patternSvg: `<svg class="fallback-pattern" viewBox="0 0 320 200" fill="none" aria-hidden="true"><rect x="196" y="26" width="98" height="148" rx="49" stroke="#B69A69" stroke-opacity="0.22" stroke-width="1"/><rect x="218" y="48" width="54" height="104" rx="27" stroke="#F6F3EC" stroke-opacity="0.12" stroke-width="1"/><path d="M24 140H168" stroke="#B69A69" stroke-opacity="0.2" stroke-width="1"/></svg>`,
+        iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>`,
       };
   }
 }

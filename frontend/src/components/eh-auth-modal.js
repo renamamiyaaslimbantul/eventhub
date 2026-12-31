@@ -76,9 +76,18 @@ class EhAuthModal extends HTMLElement {
       <div class="modal-backdrop" data-backdrop>
         <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
           <div class="modal-header">
-            <h2 class="modal-title" id="auth-modal-title">
-              ${isLogin ? 'Masuk ke EventHub' : 'Buat Akun Participant'}
-            </h2>
+            <div>
+              <h2 class="modal-title" id="auth-modal-title">
+                ${isLogin ? 'Masuk ke EventHub' : 'Buat Akun Participant'}
+              </h2>
+              <p class="modal-subtitle">
+                ${
+                  isLogin
+                    ? 'Akses pendaftaran cepat dan kelola agenda kampusmu.'
+                    : 'Daftar gratis untuk mengikuti seminar, workshop, dan webinar.'
+                }
+              </p>
+            </div>
             <button type="button" class="modal-close" data-close aria-label="Tutup">&times;</button>
           </div>
 

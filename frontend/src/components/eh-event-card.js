@@ -70,6 +70,7 @@ class EhEventCard extends HTMLElement {
 
     const fallbackHtml = `
       <div class="card-poster-fallback" style="background: ${visual.gradient};">
+        ${visual.patternSvg || ''}
         <div class="fallback-icon">${visual.iconSvg}</div>
         <span class="fallback-sub">${escapeHtml(visual.subtitle)}</span>
       </div>
@@ -149,7 +150,12 @@ class EhEventCard extends HTMLElement {
             <span class="organizer-avatar">${escapeHtml(getInitials(ev.organizer_name || 'Panitia'))}</span>
             <span class="organizer-name">${escapeHtml(ev.organizer_name || 'Panitia Kampus')}</span>
           </div>
-          <span class="card-arrow">Detail &rarr;</span>
+          <span class="card-arrow">
+            Lihat Detail
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </span>
         </div>
       </article>
     `;

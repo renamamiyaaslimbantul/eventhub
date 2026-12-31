@@ -4,6 +4,7 @@
 
 import { authStore } from '../services/authStore.js';
 import { eventService } from '../services/eventService.js';
+import { isFavorite, toggleFavorite } from '../services/favoritesStore.js';
 import { registrationService } from '../services/registrationService.js';
 import { openAuthModal } from '../components/eh-auth-modal.js';
 import { createErrorState } from '../components/eh-loader.js';
@@ -161,10 +162,12 @@ export function mountEventDetailPage(container, eventId) {
 
     const fallbackHtml = `
       <div class="card-poster-fallback" style="background: ${visual.gradient};">
+        ${visual.patternSvg || ''}
         <div class="fallback-icon" style="width:64px;height:64px;">${visual.iconSvg}</div>
         <span class="fallback-sub">${escapeHtml(visual.subtitle)}</span>
       </div>
     `;
+    const favorited = isFavorite(ev.id);
 
     bodyEl.innerHTML = `
       <div class="detail-grid">
@@ -194,8 +197,8 @@ export function mountEventDetailPage(container, eventId) {
             <div class="detail-organizer-bar">
               <span class="user-avatar">${escapeHtml(getInitials(ev.organizer_name || 'Panitia'))}</span>
               <div>
-                <div style="font-size:0.75rem;color:var(--text-muted);">Diselenggarakan oleh</div>
-                <div style="font-weight:700;font-size:0.92rem;">
+                <div class="detail-organizer-label">Diselenggarakan oleh</div>
+                <div class="detail-organizer-name">
                   ${escapeHtml(ev.organizer_name || 'Panitia Kampus')}
                 </div>
               </div>
@@ -244,23 +247,37 @@ export function mountEventDetailPage(container, eventId) {
               <span class="quota-status ${quota.isFull ? 'full' : ''}">${escapeHtml(quota.statusLabel)}</span>
               <span class="quota-count">${quota.registered} / ${quota.max} kursi</span>
             </div>
-            <div class="quota-track" style="height:8px;">
+            <div class="quota-track" style="height:6px;">
               <div class="quota-fill ${quota.isFull ? 'full' : ''}" style="width:${quota.percent}%;"></div>
             </div>
           </div>
 
           ${renderSidebarActions(quota, past)}
 
-          <button type="button" class="btn btn-secondary btn-block share-detail-btn" id="btn-share-event">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="18" cy="5" r="3"/>
-              <circle cx="6" cy="12" r="3"/>
-              <circle cx="18" cy="19" r="3"/>
-              <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/>
-              <line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
-            </svg>
-            Bagikan Event
-          </button>
+          <div class="sidebar-utility-row">
+            <button type="button" class="btn btn-secondary btn-sm share-detail-btn" id="btn-share-event">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/>
+                <line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
+              </svg>
+              Bagikan
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm favorite-detail-btn ${favorited ? 'active' : ''}"
+              id="btn-favorite-event"
+              aria-pressed="${String(favorited)}"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+              </svg>
+              <span>${favorited ? 'Tersimpan' : 'Simpan'}</span>
+            </button>
+          </div>
         </aside>
       </div>
     `;
@@ -275,6 +292,18 @@ export function mountEventDetailPage(container, eventId) {
 
     bodyEl.querySelector('#btn-share-event')?.addEventListener('click', () => {
       shareEvent(ev);
+    });
+
+    bodyEl.querySelector('#btn-favorite-event')?.addEventListener('click', () => {
+      try {
+        const active = toggleFavorite(ev.id);
+        showToast(
+          active ? 'Event ditambahkan ke favorit.' : 'Event dihapus dari favorit.',
+          'success'
+        );
+      } catch (err) {
+        showToast(err?.message || 'Gagal memperbarui event favorit.', 'error');
+      }
     });
 
     bodyEl.querySelector('#btn-login-to-reg')?.addEventListener('click', () => {
@@ -335,13 +364,29 @@ export function mountEventDetailPage(container, eventId) {
     });
   }
 
+  const syncFavoriteButton = () => {
+    if (!currentEvent || !bodyEl) return;
+    const btn = bodyEl.querySelector('#btn-favorite-event');
+    if (!btn) return;
+    const active = isFavorite(currentEvent.id);
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+    const label = btn.querySelector('span');
+    if (label) label.textContent = active ? 'Tersimpan' : 'Simpan';
+  };
+
   const unsubAuth = authStore.subscribe(() => {
     fetchDetail();
   });
+
+  window.addEventListener('eh:favorites-change', syncFavoriteButton);
+  window.addEventListener('storage', syncFavoriteButton);
 
   fetchDetail();
 
   return () => {
     unsubAuth();
+    window.removeEventListener('eh:favorites-change', syncFavoriteButton);
+    window.removeEventListener('storage', syncFavoriteButton);
   };
 }

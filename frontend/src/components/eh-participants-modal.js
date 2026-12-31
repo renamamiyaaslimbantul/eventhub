@@ -3,6 +3,7 @@
  */
 
 import { registrationService } from '../services/registrationService.js';
+import { downloadParticipantsCsv } from '../utils/csv.js';
 import { escapeHtml, formatDateTimeID } from '../utils/format.js';
 import { openConfirmModal } from './eh-confirm-modal.js';
 import { showToast } from './eh-toast.js';
@@ -86,9 +87,9 @@ class EhParticipantsModal extends HTMLElement {
           <div class="modal-header">
             <div>
               <h2 class="modal-title">Daftar Peserta Event</h2>
-              <div style="font-size:0.83rem;color:var(--text-muted);margin-top:0.15rem;">
+              <div class="modal-subtitle">
                 ${escapeHtml(this.event.title)} &bull; Kuota aktif:
-                <strong style="color:var(--accent-hover);">${this.totalRegistered} / ${this.maxSeats}</strong>
+                <strong>${this.totalRegistered} / ${this.maxSeats}</strong>
               </div>
             </div>
             <button type="button" class="modal-close" data-close aria-label="Tutup">&times;</button>
@@ -97,7 +98,7 @@ class EhParticipantsModal extends HTMLElement {
           <div class="modal-body">
             ${
               this.loading
-                ? `<div style="padding:2rem;text-align:center;"><span class="spinner"></span> Memuat data peserta...</div>`
+                ? `<div class="modal-state-note"><span class="spinner"></span><span>Memuat data peserta...</span></div>`
                 : this.error
                   ? `
                   <div class="alert-box alert-error">${escapeHtml(this.error)}</div>
@@ -105,7 +106,7 @@ class EhParticipantsModal extends HTMLElement {
                 `
                   : this.participants.length === 0
                     ? `
-                    <div style="padding:2rem 1rem;text-align:center;color:var(--text-muted);">
+                    <div class="modal-state-note">
                       Belum ada mahasiswa yang mendaftar pada event ini.
                     </div>
                   `
@@ -126,9 +127,9 @@ class EhParticipantsModal extends HTMLElement {
                             .map(
                               (p) => `
                               <tr>
-                                <td style="font-weight:600;">${escapeHtml(p.name)}</td>
-                                <td style="color:var(--text-muted);">${escapeHtml(p.email)}</td>
-                                <td style="color:var(--text-muted);white-space:nowrap;">
+                                <td class="table-strong">${escapeHtml(p.name)}</td>
+                                <td class="table-muted">${escapeHtml(p.email)}</td>
+                                <td class="table-muted col-date">
                                   ${escapeHtml(formatDateTimeID(p.registered_at))}
                                 </td>
                                 <td>
@@ -176,8 +177,21 @@ class EhParticipantsModal extends HTMLElement {
             }
           </div>
 
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-close>Tutup</button>
+          <div class="modal-footer modal-footer-between">
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              id="btn-export-participants-csv"
+              ${this.loading || this.error || this.participants.length === 0 ? 'disabled' : ''}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" x2="12" y1="15" y2="3"/>
+              </svg>
+              Unduh CSV (Excel)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-close>Tutup</button>
           </div>
         </div>
       </div>
@@ -192,6 +206,18 @@ class EhParticipantsModal extends HTMLElement {
     this.querySelector('#retry-participants')?.addEventListener('click', () =>
       this.fetchParticipants()
     );
+    this.querySelector('#btn-export-participants-csv')?.addEventListener('click', () => {
+      if (this.participants.length === 0) return;
+      try {
+        downloadParticipantsCsv(this.event, this.participants);
+        showToast(
+          `Daftar peserta (${this.participants.length} data) berhasil diunduh sebagai CSV.`,
+          'success'
+        );
+      } catch {
+        showToast('Gagal mengekspor daftar peserta ke CSV.', 'error');
+      }
+    });
 
     this.querySelectorAll('[data-status-id]').forEach((select) => {
       select.addEventListener('change', async () => {

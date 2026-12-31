@@ -58,29 +58,70 @@ export function mountAdminPage(container) {
       <div class="container">
         <div class="page-top">
           <div>
+            <div class="page-eyebrow">Manajemen Penyelenggara</div>
             <h1 class="page-title">Creator Dashboard</h1>
             <p class="page-subtitle">Kelola acara kampus, kuota kursi, dan kehadiran peserta secara terpusat.</p>
           </div>
           <button type="button" class="btn btn-primary btn-lg" id="btn-create-event">
-            + Buat Event Baru
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="12" x2="12" y1="5" y2="19"/>
+              <line x1="5" x2="19" y1="12" y2="12"/>
+            </svg>
+            Buat Event Baru
           </button>
         </div>
 
         <div class="stats-grid" id="admin-stats">
           <div class="stat-panel">
-            <div class="stat-panel-label">Total Event</div>
+            <div class="stat-panel-head">
+              <div class="stat-panel-label">Total Event</div>
+              <span class="stat-panel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect width="18" height="18" x="3" y="4" rx="2"/>
+                  <line x1="16" x2="16" y1="2" y2="6"/>
+                  <line x1="8" x2="8" y1="2" y2="6"/>
+                  <line x1="3" x2="21" y1="10" y2="10"/>
+                </svg>
+              </span>
+            </div>
             <div class="stat-panel-value" data-adm-stat="total">-</div>
           </div>
           <div class="stat-panel">
-            <div class="stat-panel-label">Total Peserta Aktif</div>
-            <div class="stat-panel-value orange" data-adm-stat="registered">-</div>
+            <div class="stat-panel-head">
+              <div class="stat-panel-label">Total Peserta Aktif</div>
+              <span class="stat-panel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </span>
+            </div>
+            <div class="stat-panel-value accent" data-adm-stat="registered">-</div>
           </div>
           <div class="stat-panel">
-            <div class="stat-panel-label">Total Kapasitas Kursi</div>
+            <div class="stat-panel-head">
+              <div class="stat-panel-label">Total Kapasitas Kursi</div>
+              <span class="stat-panel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                </svg>
+              </span>
+            </div>
             <div class="stat-panel-value" data-adm-stat="capacity">-</div>
           </div>
           <div class="stat-panel">
-            <div class="stat-panel-label">Tingkat Keterisian</div>
+            <div class="stat-panel-head">
+              <div class="stat-panel-label">Tingkat Keterisian</div>
+              <span class="stat-panel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <line x1="18" x2="18" y1="20" y2="10"/>
+                  <line x1="12" x2="12" y1="20" y2="4"/>
+                  <line x1="6" x2="6" y1="20" y2="14"/>
+                </svg>
+              </span>
+            </div>
             <div class="stat-panel-value" data-adm-stat="rate">-</div>
           </div>
         </div>
@@ -103,20 +144,19 @@ export function mountAdminPage(container) {
                 .join('')}
             </div>
 
-            <div style="min-width:240px;">
+            <div class="admin-search-box">
               <input
                 type="search"
                 id="admin-table-search"
                 class="form-control"
                 placeholder="Filter judul atau lokasi..."
                 value="${escapeHtml(filterKeyword)}"
-                style="padding:0.48rem 0.85rem;font-size:0.85rem;"
               />
             </div>
           </div>
 
           <div id="admin-table-body">
-            <div style="padding:2rem;"><eh-loader variant="list"></eh-loader></div>
+            <div class="admin-loader-pad"><eh-loader variant="list"></eh-loader></div>
           </div>
         </div>
       </div>
@@ -176,7 +216,7 @@ export function mountAdminPage(container) {
 
     const tableBody = container.querySelector('#admin-table-body');
     if (!tableBody) return;
-    tableBody.innerHTML = `<div style="padding:1.5rem;"><eh-loader variant="list"></eh-loader></div>`;
+    tableBody.innerHTML = `<div class="admin-loader-pad"><eh-loader variant="list"></eh-loader></div>`;
 
     try {
       events = await eventService.getAll();
@@ -247,34 +287,35 @@ export function mountAdminPage(container) {
 
                 return `
                   <tr>
-                    <td style="min-width:240px;">
-                      <a
-                        href="#/events/${ev.id}"
-                        style="font-weight:700;color:var(--text-primary);display:block;margin-bottom:0.2rem;"
-                      >
+                    <td class="col-event-info">
+                      <a href="#/events/${ev.id}" class="table-event-title">
                         ${escapeHtml(ev.title)}
                       </a>
-                      <span style="font-size:0.79rem;color:var(--text-muted);">
-                        📍 ${escapeHtml(ev.location)}
+                      <span class="table-event-loc">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                          <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        ${escapeHtml(ev.location)}
                       </span>
                     </td>
                     <td>
                       <span class="badge ${visual.tagClass}">${escapeHtml(ev.category)}</span>
                     </td>
-                    <td style="white-space:nowrap;">
+                    <td class="col-date">
                       <div>${escapeHtml(formatDateID(ev.event_date))}</div>
                       ${
                         past
-                          ? `<span style="font-size:0.72rem;color:var(--text-muted);">Selesai</span>`
+                          ? `<span class="table-date-ended">Selesai</span>`
                           : ''
                       }
                     </td>
-                    <td style="min-width:155px;">
-                      <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:0.3rem;">
-                        <strong style="color:${quota.isFull ? 'var(--danger)' : 'var(--accent-hover)'};">
+                    <td class="col-quota">
+                      <div class="table-quota-row">
+                        <strong class="table-quota-num ${quota.isFull ? 'full' : ''}">
                           ${quota.registered} / ${quota.max}
                         </strong>
-                        <span style="color:var(--text-muted);">${quota.percent}%</span>
+                        <span class="table-muted">${quota.percent}%</span>
                       </div>
                       <div class="quota-track">
                         <div class="quota-fill ${quota.isFull ? 'full' : ''}" style="width:${quota.percent}%;"></div>

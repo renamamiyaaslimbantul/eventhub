@@ -55,13 +55,13 @@ class EhConfirmModal extends HTMLElement {
 
     this.innerHTML = `
       <div class="modal-backdrop" data-backdrop>
-        <div class="modal-panel" role="dialog" aria-modal="true" style="max-width: 430px;">
+        <div class="modal-panel modal-sm" role="dialog" aria-modal="true">
           <div class="modal-header">
             <h2 class="modal-title">${escapeHtml(title)}</h2>
             <button type="button" class="modal-close" data-close aria-label="Tutup">&times;</button>
           </div>
           <div class="modal-body">
-            <p style="color: var(--text-secondary); font-size: 0.93rem;">
+            <p class="confirm-message">
               ${escapeHtml(message)}
             </p>
           </div>

@@ -9,9 +9,25 @@ class EhLoader extends HTMLElement {
     const variant = this.getAttribute('variant') || 'grid';
     if (variant === 'detail') {
       this.innerHTML = `
-        <div class="detail-grid">
-          <div class="skeleton-card shimmer" style="height: 440px;"></div>
-          <div class="skeleton-card shimmer" style="height: 310px;"></div>
+        <div class="detail-grid" aria-busy="true" aria-label="Memuat detail event">
+          <div class="skeleton-surface">
+            <div class="skeleton-poster shimmer" style="aspect-ratio: 16/9;"></div>
+            <div class="skeleton-pad">
+              <div class="skeleton-line shimmer" style="width: 28%; height: 22px;"></div>
+              <div class="skeleton-line shimmer" style="width: 82%; height: 32px; margin-top: 14px;"></div>
+              <div class="skeleton-line shimmer" style="width: 100%; height: 60px; margin-top: 20px;"></div>
+              <div class="skeleton-line shimmer" style="width: 92%; height: 14px; margin-top: 24px;"></div>
+              <div class="skeleton-line shimmer" style="width: 86%; height: 14px; margin-top: 10px;"></div>
+              <div class="skeleton-line shimmer" style="width: 68%; height: 14px; margin-top: 10px;"></div>
+            </div>
+          </div>
+          <div class="skeleton-surface skeleton-pad">
+            <div class="skeleton-line shimmer" style="width: 55%; height: 14px;"></div>
+            <div class="skeleton-line shimmer" style="width: 100%; height: 48px; margin-top: 18px;"></div>
+            <div class="skeleton-line shimmer" style="width: 100%; height: 48px; margin-top: 14px;"></div>
+            <div class="skeleton-line shimmer" style="width: 100%; height: 42px; margin-top: 22px;"></div>
+            <div class="skeleton-line shimmer" style="width: 100%; height: 38px; margin-top: 12px;"></div>
+          </div>
         </div>
       `;
       return;
@@ -19,10 +35,22 @@ class EhLoader extends HTMLElement {
 
     if (variant === 'list') {
       this.innerHTML = `
-        <div class="tickets-list">
-          <div class="skeleton-card shimmer" style="height: 112px;"></div>
-          <div class="skeleton-card shimmer" style="height: 112px;"></div>
-          <div class="skeleton-card shimmer" style="height: 112px;"></div>
+        <div class="tickets-list" aria-busy="true" aria-label="Memuat daftar">
+          ${Array.from({ length: 3 })
+            .map(
+              () => `
+            <div class="skeleton-surface skeleton-list-row">
+              <div class="skeleton-line shimmer" style="width: 62px; height: 64px; flex-shrink: 0;"></div>
+              <div style="flex: 1;">
+                <div class="skeleton-line shimmer" style="width: 26%; height: 18px;"></div>
+                <div class="skeleton-line shimmer" style="width: 64%; height: 22px; margin-top: 10px;"></div>
+                <div class="skeleton-line shimmer" style="width: 48%; height: 13px; margin-top: 10px;"></div>
+              </div>
+              <div class="skeleton-line shimmer" style="width: 96px; height: 34px; flex-shrink: 0;"></div>
+            </div>
+          `
+            )
+            .join('')}
         </div>
       `;
       return;
@@ -30,9 +58,26 @@ class EhLoader extends HTMLElement {
 
     const count = Number(this.getAttribute('count') || 6);
     this.innerHTML = `
-      <div class="skeleton-grid" aria-busy="true" aria-label="Memuat data">
+      <div class="skeleton-grid" aria-busy="true" aria-label="Memuat daftar event">
         ${Array.from({ length: count })
-          .map(() => `<div class="skeleton-card shimmer"></div>`)
+          .map(
+            () => `
+          <div class="skeleton-card">
+            <div class="skeleton-poster shimmer"></div>
+            <div class="skeleton-card-body">
+              <div class="skeleton-line shimmer" style="width: 86%; height: 20px;"></div>
+              <div class="skeleton-line shimmer" style="width: 60%; height: 20px; margin-top: 8px;"></div>
+              <div class="skeleton-line shimmer" style="width: 54%; height: 13px; margin-top: 16px;"></div>
+              <div class="skeleton-line shimmer" style="width: 72%; height: 13px; margin-top: 8px;"></div>
+              <div class="skeleton-line shimmer" style="width: 100%; height: 6px; margin-top: 22px;"></div>
+            </div>
+            <div class="skeleton-card-foot">
+              <div class="skeleton-line shimmer" style="width: 42%; height: 14px;"></div>
+              <div class="skeleton-line shimmer" style="width: 24%; height: 14px;"></div>
+            </div>
+          </div>
+        `
+          )
           .join('')}
       </div>
     `;
